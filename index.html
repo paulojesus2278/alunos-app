@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1117">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<title>Alunos</title>
+<style>
+:root{--bg:#0f1117;--bg2:#1a1d2e;--bg3:#252840;--fg:#c8d0e7;--dim:#7d83a6;--ok:#00ff88;--warn:#ffd166;--err:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 "Segoe UI",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--bg2)}
+header h1{flex:1;margin:0;font-size:18px;color:var(--ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:inherit;color:var(--fg);background:var(--bg3);border:0;border-radius:12px;padding:10px 14px}
+button:active{filter:brightness(1.3)}
+button.pri{background:#00cc6e;color:#0a0e1a;font-weight:600}
+input,.ed{font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--bg3);border-radius:10px;padding:10px;width:100%}
+main{flex:1;overflow-y:auto;padding:14px}
+.abas{display:flex;background:var(--bg2);overflow-x:auto}
+.abas button{flex:1;border-radius:0;background:none;color:var(--dim);padding:12px 8px;white-space:nowrap;border-bottom:3px solid transparent}
+.abas button.on{color:var(--ok);border-color:var(--ok)}
+.item{display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:8px;background:var(--bg2);border-radius:12px}
+.item .sub{color:var(--dim);font-size:13px}
+.item .gr{flex:1}
+.P{color:var(--ok)}.F{color:var(--err)}.fut{opacity:.5}
+.ed{min-height:46vh;line-height:1.5;outline:0}
+.ed p{margin:0;min-height:1.5em}
+.tb{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.barra{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--ok);transition:width .25s}
+.resumo{margin:2px 0 12px;color:var(--dim)}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));padding:12px;border-radius:12px;background:var(--bg3);text-align:center;display:none}
+.box{margin-top:14px;display:flex;gap:8px}
+label{display:block;margin:12px 0 4px;color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<header id="cab"></header>
+<div class="abas" id="abas" hidden></div>
+<main id="app"></main>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const DIAS = ['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'];
+const ABAS = [['pres','📅 Presença'],['plano','📋 Plano'],['est','📝 Estudos'],['mod','🎯 Módulo']];
+const CAMPO = { plano: 'planoAula', est: 'estudosdaSemana' };
+let cfg = {}; try { cfg = JSON.parse(localStorage.getItem('cfg') || '{}'); } catch (e) {}
+let A = null, aba = 'pres', lista = [], sujo = {};
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+function toast(m, cor) {
+  const t = $('#toast'); t.textContent = m; t.style.color = cor || 'var(--fg)'; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2600);
+}
+async function api(action, d = {}) {
+  const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ token: cfg.token, action, ...d }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.erro) throw new Error(j.erro || 'Erro ' + r.status);
+  return j;
+}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+const cab = (titulo, voltar, extra = '') => $('#cab').innerHTML =
+  (voltar ? '<button onclick="voltar()">←</button>' : '') + `<h1>${esc(titulo)}</h1>${extra}`;
+
+/* ---------- configuração ---------- */
+function telaConfig() {
+  $('#abas').hidden = true; cab('🔑 Conexão', !!cfg.token);
+  $('#app').innerHTML = `
+    <label>Endereço das funções do Wix</label>
+    <input id="cu" placeholder="https://seusite.wixsite.com/meusite/_functions/api" value="${esc(cfg.url || '')}">
+    <label>Token (senha criada no Wix)</label>
+    <input id="ct" type="password" value="${esc(cfg.token || '')}">
+    <div class="box"><button class="pri" onclick="salvarCfg()">Salvar e entrar</button></div>`;
+}
+function salvarCfg() {
+  cfg = { url: $('#cu').value.trim(), token: $('#ct').value.trim() };
+  if (!cfg.url || !cfg.token) return toast('Preencha os dois campos.', 'var(--warn)');
+  localStorage.setItem('cfg', JSON.stringify(cfg)); telaLista();
+}
+
+/* ---------- lista de alunos ---------- */
+async function telaLista() {
+  A = null; sujo = {}; $('#abas').hidden = true;
+  cab('🎻 Alunos', false, '<button onclick="telaConfig()">⚙</button>');
+  $('#app').innerHTML = '<input id="bq" placeholder="🔍 Buscar aluno" oninput="pintarLista()"><div id="ls" style="margin-top:12px"></div>';
+  $('#ls').textContent = 'Carregando...';
+  try { lista = (await api('listar')).alunos; pintarLista(); }
+  catch (e) { $('#ls').innerHTML = `<div class="F">${esc(e.message)}</div><div class="box"><button onclick="telaLista()">Tentar de novo</button></div>`; }
+}
+function pintarLista() {
+  const q = $('#bq').value.trim().toLowerCase();
+  const r = lista.filter(a => a.nome.toLowerCase().includes(q));
+  $('#ls').innerHTML = r.map(a => `<div class="item" onclick="abrir(${a.id})"><div class="gr">${esc(a.nome)}</div>›</div>`).join('')
+    || '<div class="resumo">Nenhum aluno encontrado.</div>';
+}
+
+/* ---------- aluno ---------- */
+async function abrir(id) {
+  $('#app').textContent = 'Carregando...';
+  try {
+    const d = await api('aluno', { idAluno: id });
+    A = d.aluno; A.pres = {}; d.presencas.forEach(p => A.pres[p.data] = p.status); A.obj = d.objetivos;
+    sujo = {}; aba = 'pres'; telaAluno();
+  } catch (e) { toast(e.message, 'var(--err)'); telaLista(); }
+}
+function voltar() {
+  if (!A) return telaLista();
+  salvarRascunho();
+  if (Object.values(sujo).some(Boolean) && !confirm('Há texto não salvo. Sair mesmo assim?')) return;
+  telaLista();
+}
+function telaAluno() {
+  cab(A.nome, true, '<button onclick="abrir(A.id)">⟳</button>');
+  const ab = $('#abas'); ab.hidden = false;
+  ab.innerHTML = ABAS.map(([k, t]) => `<button class="${k === aba ? 'on' : ''}" onclick="irAba('${k}')">${t}</button>`).join('');
+  ({ pres: pintarPres, plano: () => pintarEd('plano'), est: () => pintarEd('est'), mod: pintarMod })[aba]();
+}
+function irAba(k) { salvarRascunho(); aba = k; telaAluno(); }
+
+/* ---------- presença ---------- */
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const wd = d => (d.getDay() + 6) % 7;
+function parseBR(s) {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec((s || '').trim()); if (!m) return null;
+  let y = +m[3]; if (y < 100) y += 2000; return new Date(y, m[2] - 1, m[1], 12);
+}
+function datasGeradas() {
+  const i = DIAS.indexOf(A.diaAula); if (i < 0) return [];
+  const hoje = new Date(); hoje.setHours(12, 0, 0, 0);
+  const ini = parseBR(A.dataIngresso) || hoje;
+  const p = new Date(ini); p.setDate(p.getDate() + (i - wd(ini) + 7) % 7);
+  const u = new Date(hoje); u.setDate(u.getDate() + (i - wd(hoje) + 7) % 7);
+  const r = []; for (let d = p; d <= u; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7, 12)) r.push(iso(d));
+  return r;
+}
+function pintarPres() {
+  const todas = [...new Set([...datasGeradas(), ...Object.keys(A.pres)])].sort().reverse();
+  const p = Object.values(A.pres).filter(s => s === 'P').length, f = Object.values(A.pres).filter(s => s === 'F').length;
+  const hoje = iso(new Date());
+  const resumo = p + f ? `Presenças: ${p} · Faltas: ${f} · Frequência: ${Math.round(p / (p + f) * 100)}%` : 'Nenhuma presença marcada ainda.';
+  const aviso = A.diaAula ? '' : '<div class="resumo">Defina o dia da aula no programa do PC para gerar o calendário.</div>';
+  $('#app').innerHTML = `<div class="resumo">${resumo}</div>${aviso}
+    <div class="resumo">Toque numa data: — → Presente → Falta → —</div>` +
+    todas.map(d => {
+      const s = A.pres[d] || '', dt = new Date(d + 'T12:00:00');
+      return `<div class="item ${s === '' && d > hoje ? 'fut' : ''}" onclick="ciclar('${d}')">
+        <div class="gr">${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()}<div class="sub">${DIAS[wd(dt)]} ${esc(A.horaAula)}</div></div>
+        <b class="${s}">${s === 'P' ? '✔ Presente' : s === 'F' ? '✘ Falta' : '—'}</b></div>`;
+    }).join('') +
+    `<div class="box"><input type="date" id="nd"><button onclick="addData()">Adicionar data</button></div>`;
+}
+async function ciclar(d) {
+  const antes = A.pres[d] || '', novo = { '': 'P', P: 'F', F: '' }[antes];
+  if (novo) A.pres[d] = novo; else delete A.pres[d];
+  pintarPres();
+  try { await api('presenca', { idAluno: A.id, data: d, status: novo }); }
+  catch (e) { if (antes) A.pres[d] = antes; else delete A.pres[d]; pintarPres(); toast('Não salvou: ' + e.message, 'var(--err)'); }
+}
+async function addData() {
+  const d = $('#nd').value; if (!d) return toast('Escolha a data.', 'var(--warn)');
+  if (!A.pres[d]) await ciclar(d); else pintarPres();
+}
+
+/* ---------- texto formatado (plano / estudos) ---------- */
+// converte o conteúdo do editor no mesmo HTML do programa do PC: <p> com <strong>, <em>, <u>
+function paraHtml(raiz) {
+  const L = ['']; const cur = () => L[L.length - 1];
+  const add = (t, s) => {
+    t = esc(t.replace(/\u00a0/g, ' ')); if (!t) return;
+    if (s.u) t = `<u>${t}</u>`; if (s.i) t = `<em>${t}</em>`; if (s.b) t = `<strong>${t}</strong>`;
+    L[L.length - 1] += t;
+  };
+  (function walk(n, st) {
+    for (const c of n.childNodes) {
+      if (c.nodeType === 3) add(c.nodeValue, st);
+      else if (c.nodeType === 1) {
+        const t = c.tagName.toLowerCase();
+        if (t === 'br') { L.push(''); continue; }
+        const s = { ...st };
+        if (t === 'b' || t === 'strong' || /bold|[6-9]00/.test(c.style.fontWeight)) s.b = 1;
+        if (t === 'i' || t === 'em' || c.style.fontStyle === 'italic') s.i = 1;
+        if (t === 'u' || /underline/.test(c.style.textDecoration)) s.u = 1;
+        const blk = ['div', 'p', 'li'].includes(t);
+        if (blk && cur() !== '') L.push('');
+        walk(c, s);
+        if (blk && cur() !== '') L.push('');
+      }
+    }
+  })(raiz, {});
+  while (L.length && L[L.length - 1] === '') L.pop();
+  return L.map(l => `<p>${l || '<br>'}</p>`).join('');
+}
+const normaliza = h => paraHtml(new DOMParser().parseFromString(h || '', 'text/html').body);
+function pintarEd(k) {
+  const tit = k === 'plano' ? 'Plano de aula' : 'Estudos da semana';
+  $('#app').innerHTML = `<div class="tb">
+    <button onmousedown="event.preventDefault()" onclick="document.execCommand('bold')"><b>N</b></button>
+    <button onmousedown="event.preventDefault()" onclick="document.execCommand('italic')"><i>I</i></button>
+    <button onmousedown="event.preventDefault()" onclick="document.execCommand('underline')"><u>S</u></button>
+    <button onmousedown="event.preventDefault()" onclick="document.execCommand('insertText',false,'• ')">• Lista</button></div>
+    <div class="ed" id="ed" contenteditable="true" aria-label="${tit}"></div>
+    <div class="box"><button class="pri" id="sv" onclick="salvarTexto('${k}')">💾 Salvar ${tit.toLowerCase()}</button></div>`;
+  $('#ed').innerHTML = normaliza(A[CAMPO[k]] ?? '');
+  if (sujo[k]) { $('#ed').innerHTML = A['r_' + k]; $('#sv').textContent += ' *'; }
+  $('#ed').addEventListener('input', () => { sujo[k] = true; $('#sv').textContent = '💾 Salvar *'; });
+}
+function salvarRascunho() {
+  const e = $('#ed'); if (!e || !(aba in CAMPO) || !sujo[aba]) return;
+  A['r_' + aba] = e.innerHTML;
+}
+async function salvarTexto(k) {
+  const html = paraHtml($('#ed'));
+  try {
+    await api('texto', { idAluno: A.id, campo: CAMPO[k], html });
+    A[CAMPO[k]] = html; sujo[k] = false; delete A['r_' + k];
+    $('#sv').textContent = '💾 Salvo'; toast('✅ Salvo no Wix', 'var(--ok)');
+  } catch (e) { toast('Não salvou: ' + e.message, 'var(--err)'); }
+}
+
+/* ---------- módulo ---------- */
+function pct(t, f) {   // mesma regra do programa do PC
+  if (t <= 0) return 0;
+  let p = Math.floor((f * 200 + t) / (2 * t));
+  if (f > 0) p = Math.max(p, 1); if (f < t) p = Math.min(p, 99); return p;
+}
+function pintarMod() {
+  const t = A.obj.length, f = A.obj.filter(o => o.ok).length;
+  if (!t) { $('#app').innerHTML = '<div class="resumo">Este aluno ainda não tem objetivos. Salve o aluno no programa do PC para enviá-los ao Wix.</div>'; return; }
+  $('#app').innerHTML = `<div class="resumo"><b class="P" style="font-size:22px">${pct(t, f)}%</b> · ${f} de ${t} objetivos</div>
+    <div class="barra"><i style="width:${pct(t, f)}%"></i></div><div style="height:14px"></div>` +
+    A.obj.map((o, i) => `<div class="item" onclick="marcar(${i})">
+      <span style="font-size:22px" class="${o.ok ? 'P' : ''}">${o.ok ? '☑' : '☐'}</span>
+      <div class="gr">${esc(o.desc)}<div class="sub">${esc(o.tipo || '')}</div></div></div>`).join('');
+}
+async function marcar(i) {
+  const o = A.obj[i]; o.ok = !o.ok; const y = $('#app').scrollTop; pintarMod(); $('#app').scrollTop = y;
+  try { await api('objetivo', { idAluno: A.id, id: o.id, concluido: o.ok }); }
+  catch (e) { o.ok = !o.ok; pintarMod(); $('#app').scrollTop = y; toast('Não salvou: ' + e.message, 'var(--err)'); }
+}
+
+cfg.token && cfg.url ? telaLista() : telaConfig();
+</script>
+</body>
+</html>
