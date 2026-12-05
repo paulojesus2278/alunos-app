@@ -82,7 +82,8 @@ label{display:block;margin:12px 0 4px;color:var(--dim);font-size:14px}
 const $ = s => document.querySelector(s);
 const DIAS = ['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'];
 const ABAS = [['pres','📅 Presença'],['plano','📋 Plano'],['est','📝 Estudos'],['mod','🎯 Módulo']];
-const CAMPO = { plano: 'planoAula', est: 'estudosdaSemana' };
+const CAMPO = { plano: 'planoAula', est: 'estudos' };            // nome no objeto A (como o Wix devolve)
+const SERV = { plano: 'planoAula', est: 'estudosdaSemana' };    // nome do campo ao salvar no Wix
 let cfg = {}; try { cfg = JSON.parse(localStorage.getItem('cfg') || '{}'); } catch (e) {}
 let A = null, aba = null, lista = [], sujo = {}, trava = { pres: true, mod: true };
 
@@ -93,11 +94,18 @@ function toast(m, cor) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2600);
 }
 async function api(action, d = {}) {
-  const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ token: cfg.token, action, ...d }) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.erro) throw new Error(j.erro || 'Erro ' + r.status);
-  return j;
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);   // nunca fica carregando para sempre
+  try {
+    const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, signal: ctl.signal,
+      body: JSON.stringify({ token: cfg.token, action, ...d }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.erro) throw new Error(j.erro || 'Erro ' + r.status);
+    return j;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('O servidor demorou demais para responder.');
+    if (e instanceof TypeError) throw new Error('Sem conexão com o servidor.');
+    throw e;
+  } finally { clearTimeout(t); }
 }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
 const cab = (titulo, voltar, extra = '') => $('#cab').innerHTML =
@@ -125,10 +133,16 @@ async function telaLista() {
   cab('Meus alunos', false, '<button onclick="telaConfig()">⚙</button>');
   $('#app').innerHTML = '<input id="bq" placeholder="🔍 Buscar aluno" oninput="pintarLista()"><div id="ls" style="margin-top:12px"></div>';
   $('#ls').textContent = 'Carregando...';
-  try { lista = (await api('listar')).alunos; pintarLista(); }
-  catch (e) { $('#ls').innerHTML = `<div class="F">${esc(e.message)}</div><div class="box"><button onclick="telaLista()">Tentar de novo</button></div>`; }
+  try {
+    for (let i = 0; i < 2; i++) {      // 1ª tentativa pode pegar o Wix "dormindo": tenta de novo sozinho
+      try { lista = (await api('listar')).alunos; break; } catch (e) { if (i) throw e; }
+    }
+    if ($('#bq')) pintarLista();
+  }
+  catch (e) { if (!$('#ls')) return; $('#ls').innerHTML = `<div class="F">${esc(e.message)}</div><div class="box"><button onclick="telaLista()">Tentar de novo</button></div>`; }
 }
 function pintarLista() {
+  if (!$('#bq')) return;
   const q = $('#bq').value.trim().toLowerCase();
   const r = lista.filter(a => a.nome.toLowerCase().includes(q));
   $('#ls').innerHTML = r.map(a => `<div class="item" onclick="abrir(${a.id})"><div class="av sm">${esc(a.nome[0] || '?')}</div><div class="gr">${esc(a.nome)}</div><span class="ch">›</span></div>`).join('')
@@ -289,7 +303,7 @@ function salvarRascunho() {
 async function salvarTexto(k) {
   const html = paraHtml($('#ed'));
   try {
-    await api('texto', { idAluno: A.id, campo: CAMPO[k], html });
+    await api('texto', { idAluno: A.id, campo: SERV[k], html });
     A[CAMPO[k]] = html; sujo[k] = false; delete A['r_' + k];
     $('#sv').textContent = '💾 Salvo'; toast('✅ Salvo no Wix', 'var(--ok)');
   } catch (e) { toast('Não salvou: ' + e.message, 'var(--err)'); }
