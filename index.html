@@ -3,70 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fbf1e6">
+<meta name="theme-color" content="#1a1a1a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Alunos</title>
 <style>
-:root{--bg:#0f1117;--bg2:#1a1d2e;--bg3:#252840;--fg:#c8d0e7;--dim:#7d83a6;--ok:#00ff88;--warn:#ffd166;--err:#ff6b6b;color-scheme:dark}
+:root{--bg:#f6f6f6;--card:#fff;--ink:#1a1a1a;--fg:#1a1a1a;--dim:#7b7b7b;--line:#ececec;--acc:#ff6600;--ok:#25b865;--err:#e5484d;--warn:#ff9f1c;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font:16px/1.4 "Segoe UI",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--bg2)}
-header h1{flex:1;margin:0;font-size:18px;color:var(--ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-button{font:inherit;color:var(--fg);background:var(--bg3);border:0;border-radius:12px;padding:10px 14px}
-button:active{filter:brightness(1.3)}
-button.pri{background:#00cc6e;color:#0a0e1a;font-weight:600}
-input,.ed{font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--bg3);border-radius:10px;padding:10px;width:100%}
-main{flex:1;overflow-y:auto;padding:14px}
-.abas{display:flex;background:var(--bg2);overflow-x:auto}
-.abas button{flex:1;border-radius:0;background:none;color:var(--dim);padding:12px 8px;white-space:nowrap;border-bottom:3px solid transparent}
-.abas button.on{color:var(--ok);border-color:var(--ok)}
-.item{display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:8px;background:var(--bg2);border-radius:12px}
-.item .sub{color:var(--dim);font-size:13px}
-.item .gr{flex:1}
-.P{color:var(--ok)}.F{color:var(--err)}.fut{opacity:.5}
-.ed{min-height:46vh;line-height:1.5;outline:0}
-.ed p{margin:0;min-height:1.5em}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 Poppins,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 14px;background:var(--ink);color:#fff}
+header h1{flex:1;margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{width:40px;height:40px;padding:0;border-radius:50%;background:#333;color:#fff}
+button{font:inherit;font-weight:500;color:var(--fg);background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+button:active{filter:brightness(.9)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;width:100%;padding:14px}
+button.pri.f{background:var(--ink);border-color:var(--ink)}
+input,.ed{font:inherit;color:var(--fg);background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;width:100%}
+#bq{border-radius:999px;padding:12px 18px}
+main{flex:1;overflow-y:auto;padding:16px 14px 24px}
+.sub{color:var(--dim);font-size:13px}.gr{flex:1;min-width:0}
+.P{color:var(--ok)}.F{color:var(--err)}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.item .ch{color:var(--dim);font-size:24px}
+.av{width:96px;height:96px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:42px;font-weight:700;color:#fff;background:var(--acc)}
+.av.sm{width:46px;height:46px;font-size:20px;margin:0;flex:none;background:var(--ink)}
+.hero{text-align:center;padding:22px 14px;margin-bottom:16px;background:var(--ink);color:#fff;border-radius:26px}
+.hero h2{margin:0;font-size:24px;line-height:1.2}.hero .sub{color:#b5b5b5;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cd{min-width:0;min-height:190px;padding:18px 8px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cd:active{transform:scale(.97)}
+.ic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:var(--ink);margin-bottom:10px}
+.cl{font-weight:600}.cv{font-size:22px;font-weight:700;line-height:1.2;margin:2px 0;color:var(--acc)}.cs{font-size:12px;color:var(--dim)}
+.wide{margin-top:12px;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.barra{height:10px;background:#e9e9e9;border-radius:6px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.trava{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:18px;background:var(--ink);color:#fff}
+.trava div{flex:1;display:flex;flex-direction:column}.trava span{font-size:12px;color:#b5b5b5}
+.trava button{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.trava.aberta{background:#fff3ea;color:var(--fg);border:1.5px solid var(--acc)}.trava.aberta span{color:var(--dim)}
+.trava.aberta button{background:var(--ink);border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 6px;text-align:center}
+.stats b{display:block;font-size:24px;line-height:1.1}.stats span{font-size:12px;color:var(--dim)}
+.aula{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.aula.fut{opacity:.55}
+.dt{width:54px;height:54px;border-radius:14px;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;flex:none}
+.dt b{font-size:20px}.dt span{font-size:11px;text-transform:lowercase;color:#ffb27a}
+.chip{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;background:#efefef;color:var(--dim)}
+.chip.P{background:#e3f7ec;color:#14894a}.chip.F{background:#fde8e8;color:#c93035}
+.seg{display:flex;gap:8px}.seg button{width:46px;height:46px;padding:0;font-size:20px;border-radius:14px}
+.seg .sP{background:var(--ok);border-color:var(--ok);color:#fff}.seg .sF{background:var(--err);border-color:var(--err);color:#fff}
+.vazio{padding:18px;text-align:center;color:var(--dim);background:var(--card);border:1px dashed #d5d5d5;border-radius:18px;margin-bottom:12px}
+.big{display:flex;align-items:center;gap:14px;margin:0 0 10px}.pc{font-size:34px;font-weight:700;color:var(--acc);min-width:92px}
+.obj{display:flex;align-items:center;gap:14px;padding:14px;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.obj.trav{opacity:.8}
+.ck{width:30px;height:30px;border-radius:50%;border:2px solid #cfcfcf;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.ck.on{background:var(--ok);border-color:var(--ok)}
+.ed{min-height:46vh;line-height:1.5;outline:0}.ed p{margin:0;min-height:1.5em}
 .tb{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.barra{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
-.barra i{display:block;height:100%;background:var(--ok);transition:width .25s}
-.resumo{margin:2px 0 12px;color:var(--dim)}
-#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));padding:12px;border-radius:12px;background:var(--bg3);text-align:center;display:none}
 .box{margin-top:14px;display:flex;gap:8px}
 label{display:block;margin:12px 0 4px;color:var(--dim);font-size:14px}
-
-:root{--bg:#fbf1e6;--bg2:#fff;--bg3:#f4e7da;--fg:#2b2540;--dim:#8d869c;--ok:#e0905a;--err:#d9534f;--warn:#c98a00;color-scheme:light}
-body{font-family:Poppins,"Segoe UI",system-ui,sans-serif;background:linear-gradient(180deg,#fdf3e8,#f8e7d6)}
-header{background:none;padding:14px 16px 4px}
-header h1{color:var(--fg);font-size:22px;font-weight:700}
-header button{border-radius:50%;width:42px;height:42px;padding:0}
-button{background:#fff;color:var(--fg);box-shadow:0 2px 8px #0000000f;font-weight:500}
-button.pri{background:linear-gradient(135deg,#eaa06c,#d9763a);color:#fff;width:100%;padding:14px}
-input,.ed{background:#fff;border-color:#eadbcc}
-.item{background:#fff;box-shadow:0 2px 10px #0000000a}
-.item .ch{color:var(--dim);font-size:24px}
-.P{color:#1f9d55}
-.barra{background:#f0e2d4}
-.barra i{background:linear-gradient(90deg,#eaa06c,#9b7fdc)}
-.hero{text-align:center;padding:8px 0 18px}
-.av{width:96px;height:96px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:42px;font-weight:700;color:#fff;background:linear-gradient(135deg,#eaa06c,#9b7fdc);box-shadow:0 6px 18px #d9763a40}
-.av.sm{width:46px;height:46px;font-size:20px;margin:0;flex:none;box-shadow:none}
-.hero h2{margin:0;font-size:26px;line-height:1.2}
-.hero .sub{color:var(--dim);margin-top:4px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.cd{min-width:0;min-height:190px;padding:18px 8px;border-radius:22px;border:1.5px solid;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.cd:active{transform:scale(.97)}
-.ic{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;font-size:40px;background:#ffffffb0;margin-bottom:10px}
-.cl{font-weight:600}
-.cv{font-size:22px;font-weight:700;line-height:1.2;margin:2px 0}
-.cs{font-size:12px;color:var(--dim)}
-.c1{background:#fde5d6;border-color:#eaa06c}
-.c2{background:#e7e5fb;border-color:#9b8ae0}
-.c3{background:#e6f2fc;border-color:#5d8fb8}
-.c4{background:#efe6fb;border-color:#a77fe0}
-.wide{margin-top:14px;padding:16px;border-radius:22px;background:#fff;box-shadow:0 2px 10px #0000000a}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));padding:12px;border-radius:14px;background:var(--ink);color:#fff;text-align:center;display:none;z-index:20}
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end}
+.sheet .fundo{position:absolute;inset:0;background:#0009}
+.painel{position:relative;width:100%;background:#fff;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.painel h3{margin:0 0 4px}.painel .cancel{width:100%;margin-top:10px;border:0;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -81,7 +84,7 @@ const DIAS = ['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sext
 const ABAS = [['pres','📅 Presença'],['plano','📋 Plano'],['est','📝 Estudos'],['mod','🎯 Módulo']];
 const CAMPO = { plano: 'planoAula', est: 'estudosdaSemana' };
 let cfg = {}; try { cfg = JSON.parse(localStorage.getItem('cfg') || '{}'); } catch (e) {}
-let A = null, aba = null, lista = [], sujo = {};
+let A = null, aba = null, lista = [], sujo = {}, trava = { pres: true, mod: true };
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
@@ -154,7 +157,7 @@ function telaAluno() {
   cab(TIT[aba], true);
   ({ pres: pintarPres, plano: () => pintarEd('plano'), est: () => pintarEd('est'), mod: pintarMod })[aba]();
 }
-function irAba(k) { aba = k; telaAluno(); }
+function irAba(k) { aba = k; trava[k] = true; telaAluno(); }
 const card = (k, ic, t, v, s, c) => `<div class="cd ${c}" onclick="irAba('${k}')"><div class="ic">${ic}</div><div class="cl">${t}</div><div class="cv">${v}</div><div class="cs">${s}</div></div>`;
 function home() {
   cab('', true, '<button onclick="abrir(A.id)">⟳</button>');
@@ -190,32 +193,50 @@ function datasGeradas() {
   const r = []; for (let d = p; d <= u; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7, 12)) r.push(iso(d));
   return r;
 }
+const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function barraTrava(k) {
+  const t = trava[k];
+  return `<div class="trava ${t ? '' : 'aberta'}"><div><b>${t ? '🔒 Edição bloqueada' : '🔓 Edição liberada'}</b><span>${t ? 'Libere para fazer alterações' : 'Bloqueie ao terminar'}</span></div>
+    <button onclick="alternaTrava('${k}')">${t ? 'Liberar' : 'Bloquear'}</button></div>`;
+}
+function alternaTrava(k) { trava[k] = !trava[k]; telaAluno(); }
 function pintarPres() {
+  const T = trava.pres, hoje = iso(new Date());
   const todas = [...new Set([...datasGeradas(), ...Object.keys(A.pres)])].sort().reverse();
   const p = Object.values(A.pres).filter(s => s === 'P').length, f = Object.values(A.pres).filter(s => s === 'F').length;
-  const hoje = iso(new Date());
-  const resumo = p + f ? `Presenças: ${p} · Faltas: ${f} · Frequência: ${Math.round(p / (p + f) * 100)}%` : 'Nenhuma presença marcada ainda.';
-  const aviso = A.diaAula ? '' : '<div class="resumo">Defina o dia da aula no programa do PC para gerar o calendário.</div>';
-  $('#app').innerHTML = `<div class="resumo">${resumo}</div>${aviso}
-    <div class="resumo">Toque numa data: — → Presente → Falta → —</div>` +
+  $('#app').innerHTML = barraTrava('pres') +
+    `<div class="stats"><div><b>${p + f ? Math.round(p / (p + f) * 100) + '%' : '—'}</b><span>Frequência</span></div>
+     <div><b class="P">${p}</b><span>Presenças</span></div><div><b class="F">${f}</b><span>Faltas</span></div></div>` +
+    (A.diaAula ? '' : '<div class="vazio">Defina o dia da aula no programa do PC para gerar o calendário.</div>') +
     todas.map(d => {
       const s = A.pres[d] || '', dt = new Date(d + 'T12:00:00');
-      return `<div class="item ${s === '' && d > hoje ? 'fut' : ''}" onclick="ciclar('${d}')">
-        <div class="gr">${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()}<div class="sub">${DIAS[wd(dt)]} ${esc(A.horaAula)}</div></div>
-        <b class="${s}">${s === 'P' ? '✔ Presente' : s === 'F' ? '✘ Falta' : '—'}</b></div>`;
-    }).join('') +
-    `<div class="box"><input type="date" id="nd"><button onclick="addData()">Adicionar data</button></div>`;
+      const ctrl = T ? `<span class="chip ${s}">${s === 'P' ? 'Presente' : s === 'F' ? 'Falta' : 'Pendente'}</span>`
+        : `<div class="seg"><button class="${s === 'P' ? 'sP' : ''}" onclick="definir('${d}','P')">✔</button><button class="${s === 'F' ? 'sF' : ''}" onclick="definir('${d}','F')">✘</button></div>`;
+      return `<div class="aula ${s === '' && d > hoje ? 'fut' : ''}"><div class="dt"><b>${pad(dt.getDate())}</b><span>${MES[dt.getMonth()]}</span></div>
+        <div class="gr"><div>${DIAS[wd(dt)]}</div><div class="sub">${dt.getFullYear()}${A.horaAula ? ' · ' + esc(A.horaAula) : ''}</div></div>${ctrl}</div>`;
+    }).join('') + (T ? '' : '<div class="box"><button class="pri" onclick="abrirSheet()">+ Adicionar aula extra</button></div>');
 }
-async function ciclar(d) {
-  const antes = A.pres[d] || '', novo = { '': 'P', P: 'F', F: '' }[antes];
-  if (novo) A.pres[d] = novo; else delete A.pres[d];
+async function definir(d, novo) {
+  if (trava.pres) return toast('🔒 Bloqueado. Toque em “Liberar” para alterar.', 'var(--warn)');
+  const antes = A.pres[d] || '', alvo = antes === novo ? '' : novo;
+  if (alvo) A.pres[d] = alvo; else delete A.pres[d];
   pintarPres();
-  try { await api('presenca', { idAluno: A.id, data: d, status: novo }); }
+  try { await api('presenca', { idAluno: A.id, data: d, status: alvo }); }
   catch (e) { if (antes) A.pres[d] = antes; else delete A.pres[d]; pintarPres(); toast('Não salvou: ' + e.message, 'var(--err)'); }
 }
-async function addData() {
+function abrirSheet() {
+  const s = document.createElement('div'); s.className = 'sheet'; s.id = 'sh';
+  s.innerHTML = `<div class="fundo" onclick="fechaSheet()"></div><div class="painel"><h3>Adicionar aula extra</h3>
+    <div class="sub">Reposição ou aula fora do dia habitual</div><label>Data da aula</label><input type="date" id="nd" value="${iso(new Date())}">
+    <div class="box"><button class="pri" onclick="addAula('P')">Presente</button><button class="pri f" onclick="addAula('F')">Falta</button></div>
+    <button class="cancel" onclick="fechaSheet()">Cancelar</button></div>`;
+  document.body.appendChild(s);
+}
+function fechaSheet() { const s = $('#sh'); if (s) s.remove(); }
+function addAula(st) {
   const d = $('#nd').value; if (!d) return toast('Escolha a data.', 'var(--warn)');
-  if (!A.pres[d]) await ciclar(d); else pintarPres();
+  if (A.pres[d]) return toast('Essa data já tem registro.', 'var(--warn)');
+  fechaSheet(); definir(d, st);
 }
 
 /* ---------- texto formatado (plano / estudos) ---------- */
@@ -281,15 +302,16 @@ function pct(t, f) {   // mesma regra do programa do PC
   if (f > 0) p = Math.max(p, 1); if (f < t) p = Math.min(p, 99); return p;
 }
 function pintarMod() {
-  const t = A.obj.length, f = A.obj.filter(o => o.ok).length;
-  if (!t) { $('#app').innerHTML = '<div class="resumo">Este aluno ainda não tem objetivos. Salve o aluno no programa do PC para enviá-los ao Wix.</div>'; return; }
-  $('#app').innerHTML = `<div class="resumo"><b class="P" style="font-size:22px">${pct(t, f)}%</b> · ${f} de ${t} objetivos</div>
-    <div class="barra"><i style="width:${pct(t, f)}%"></i></div><div style="height:14px"></div>` +
-    A.obj.map((o, i) => `<div class="item" onclick="marcar(${i})">
-      <span style="font-size:22px" class="${o.ok ? 'P' : ''}">${o.ok ? '☑' : '☐'}</span>
-      <div class="gr">${esc(o.desc)}<div class="sub">${esc(o.tipo || '')}</div></div></div>`).join('');
+  const T = trava.mod, t = A.obj.length, f = A.obj.filter(o => o.ok).length, m = pct(t, f);
+  if (!t) { $('#app').innerHTML = '<div class="vazio">Este aluno ainda não tem objetivos. Salve o aluno no programa do PC para enviá-los ao Wix.</div>'; return; }
+  $('#app').innerHTML = barraTrava('mod') +
+    `<div class="wide big"><div class="pc">${m}%</div><div class="gr"><b>Progresso do módulo</b><div class="sub">${f} de ${t} objetivos</div></div></div>
+     <div class="barra"><i style="width:${m}%"></i></div>` +
+    A.obj.map((o, i) => `<div class="obj ${T ? 'trav' : ''}" onclick="marcar(${i})"><span class="ck ${o.ok ? 'on' : ''}">${o.ok ? '✓' : ''}</span>
+      <div class="gr"><div>${esc(o.desc)}</div><div class="sub">${esc(o.tipo || '')}</div></div></div>`).join('');
 }
 async function marcar(i) {
+  if (trava.mod) return toast('🔒 Bloqueado. Toque em “Liberar” para marcar.', 'var(--warn)');
   const o = A.obj[i]; o.ok = !o.ok; const y = $('#app').scrollTop; pintarMod(); $('#app').scrollTop = y;
   try { await api('objetivo', { idAluno: A.id, id: o.id, concluido: o.ok }); }
   catch (e) { o.ok = !o.ok; pintarMod(); $('#app').scrollTop = y; toast('Não salvou: ' + e.message, 'var(--err)'); }
