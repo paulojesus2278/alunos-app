@@ -1,4 +1,4 @@
-const V = 'alunos-v2';
+const V = 'alunos-v3';
 const ARQ = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
